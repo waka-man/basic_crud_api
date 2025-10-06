@@ -5,6 +5,10 @@ from urllib.parse import urlparse, parse_qs
 
 DATA_FILE = "data.json" 
 
+# URL : localhost:3000/rides - Return all the rides in the DB
+# Query Params - Like named args for functions. They come after ?
+# URL with QUERY : localhost:3000/rides?id=500 - 404
+# PRODUCTION URL : 11e81c308dcd@11e81c308dcd.e0f7e5f1.alu-cod.online/rides
 
 def read_data():
     if os.path.exists(DATA_FILE):
@@ -52,14 +56,18 @@ class MotoBookingServer(BaseHTTPRequestHandler):
 
         self._set_headers(201)
         self.wfile.write(json.dumps(new_booking).encode("utf-8"))
+    
+    def do_PUT(self):
+        pass
 
 
 def run(server_class=HTTPServer, handler_class=MotoBookingServer, port=8000):
-    server_address = ("", port)
+    server_address = ("0.0.0.0", port)
     httpd = server_class(server_address, handler_class)
-    print(f"🚖 Moto Booking server running at http://127.0.0.1:{port}")
+    print(f"🚖 Moto Booking server running at http://0.0.0.0:{port}")
     httpd.serve_forever()
 
 
 if __name__ == "__main__":
-    run()
+    port = int(os.environ.get("PORT", 8000))
+    run(port=port)
